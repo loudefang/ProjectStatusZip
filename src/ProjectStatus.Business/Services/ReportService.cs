@@ -4,7 +4,6 @@ using ProjectStatus.Business.Exceptions;
 using ProjectStatus.Business.Mapping;
 using ProjectStatus.Data.Entities;
 using ProjectStatus.Data.Repositories;
-using FVException = FluentValidation.ValidationException;
 using BizException = ProjectStatus.Business.Exceptions.ValidationException;
 
 namespace ProjectStatus.Business.Services;
