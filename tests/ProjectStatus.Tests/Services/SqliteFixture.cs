@@ -20,6 +20,17 @@ public sealed class SqliteFixture : IDisposable
         ctx.Database.EnsureCreated();
     }
 
-    public AppDbContext NewContext() => new(Options);
+    // Each test expects a clean DB. Reports cascades to every child table,
+    // so a single DELETE resets the full graph.
+    public AppDbContext NewContext()
+    {
+        using (var scrub = new AppDbContext(Options))
+        {
+            scrub.Reports.RemoveRange(scrub.Reports);
+            scrub.SaveChanges();
+        }
+        return new AppDbContext(Options);
+    }
+
     public void Dispose() => Connection.Dispose();
 }
