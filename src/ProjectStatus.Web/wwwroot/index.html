@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Project Status Report — Planner</title>
+  <meta name="viewport" content="width=1440">
+  <style>
+  :root {
+    --brand: #1f6feb;
+    --brand-hover: #1a5fcc;
+    --brand-soft: #e8f0fe;
+    --ink: #1e2430;
+    --ink-2: #4a5362;
+    --ink-3: #6b7280;
+    --ink-4: #9aa3af;
+    --line: #e5e8ee;
+    --line-2: #eef0f4;
+    --bg: #ffffff;
+    --bg-soft: #f7f8fa;
+    --bg-row: #fafbfc;
+    --nav: #2b5fb0;
+    --nav-2: #27569e;
+    --ok: #1f9d55;
+    --warn: #c98a0b;
+    --err: #c0392b;
+    --radius: 6px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg-soft);
+    color: var(--ink);
+    font-size: 13px;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font-family: inherit; cursor: pointer; }
+  input, select, textarea { font-family: inherit; font-size: 13px; color: var(--ink); }
+  /* ========= Top nav ========= */
+  .topnav {
+    background: linear-gradient(180deg, #2f66b8 0%, #2a5da9 100%);
+    color: #fff;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    font-size: 13px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.14);
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    margin-right: 18px;
+    font-size: 13px;
+  }
+  .brand-mark {
+    width: 18px; height: 18px;
+    background: #fff;
+    border-radius: 3px;
+    display: grid;
+    place-items: center;
+    color: var(--nav);
+    font-size: 10px;
+    font-weight: 800;
+  }
+  .navitems { display: flex; gap: 4px; }
+  .navitem {
+    padding: 6px 12px;
+    border-radius: 4px;
+    color: rgba(255,255,255,0.92);
+    cursor: pointer;
+    transition: background 120ms;
+    font-weight: 500;
+  }
+  .navitem:hover { background: rgba(255,255,255,0.08); }
+  .navitem.active { background: rgba(255,255,255,0.16); color: #fff; }
+  .nav-right {
+    margin-left: auto;
+    display: flex; align-items: center; gap: 14px;
+    color: rgba(255,255,255,0.85);
+  }
+  .nav-ic { width: 16px; height: 16px; opacity: 0.9; }
+  .avatar {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: #c7d4ea; color: var(--nav);
+    display: grid; place-items: center; font-weight: 700; font-size: 11px;
+  }
+  .divider-v { width: 1px; height: 16px; background: rgba(255,255,255,0.3); }
+
+  /* ========= Page frame ========= */
+  .page { padding: 16px 24px 48px; max-width: 1440px; margin: 0 auto; }
+  .page-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 4px 0 14px;
+  }
+  .page-title { font-size: 16px; font-weight: 600; color: var(--ink); }
+  .page-designer {
+    color: var(--brand); font-size: 13px; display: inline-flex; align-items: center; gap: 6px;
+    cursor: pointer;
+  }
+
+  /* ========= Card ========= */
+  .card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .card-head-left { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); font-size: 14px; }
+  .chev {
+    width: 14px; height: 14px; color: var(--ink-3);
+    transition: transform 150ms;
+  }
+  .chev.collapsed { transform: rotate(-90deg); }
+  .card-body { padding: 4px 16px 18px; }
+  .refresh-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #fff; border: 1px solid var(--line);
+    padding: 5px 10px; border-radius: 4px; font-size: 12px; color: var(--ink-2);
+    cursor: pointer;
+  }
+  .refresh-btn:hover { background: var(--bg-soft); }
+
+  /* ========= Advanced Search ========= */
+  .search-panel {
+    background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 14px 16px; margin-bottom: 10px;
+  }
+  .search-title { font-weight: 600; font-size: 13px; color: var(--ink-2); margin-bottom: 12px; }
+  .search-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px 18px;
+  }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 12px; color: var(--ink-2); font-weight: 500; }
+  .field-input, .field select, .field input {
+    height: 30px; border: 1px solid var(--line);
+    border-radius: 4px; padding: 0 8px; background: #fff; color: var(--ink);
+    font-size: 13px; outline: none;
+  }
+  .field-input:focus, .field input:focus, .field select:focus { border-color: var(--brand); box-shadow: 0 0 0 2px rgba(31,111,235,0.12); }
+  .search-actions {
+    display: flex; justify-content: center; gap: 10px; margin-top: 14px;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 14px; border-radius: 4px; font-size: 13px; font-weight: 500;
+    border: 1px solid transparent; cursor: pointer;
+  }
+  .btn-primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .btn-primary:hover { background: var(--brand-hover); }
+  .btn-ghost { background: #fff; border-color: var(--line); color: var(--ink-2); }
+  .btn-ghost:hover { background: var(--bg-soft); }
+  .btn-lg { padding: 9px 18px; font-size: 14px; }
+  .btn-block { width: 100%; justify-content: center; }
+
+  /* ========= Toolbar ========= */
+  .toolbar {
+    display: flex; align-items: center; gap: 16px;
+    padding: 8px 4px;
+  }
+  .tool-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--ink-2); cursor: pointer; font-size: 13px;
+  }
+  .tool-link:hover { color: var(--brand); }
+  .tool-link.primary { color: var(--brand); font-weight: 500; }
+  .toolbar-right { margin-left: auto; color: var(--ink-3); font-size: 12px; }
+
+  /* ========= Table ========= */
+  .table-wrap {
+    background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+    overflow: hidden;
+  }
+  table.data {
+    width: 100%; border-collapse: separate; border-spacing: 0;
+    font-size: 13px;
+  }
+  table.data th {
+    text-align: left; padding: 10px 12px;
+    font-weight: 600; color: var(--ink-2);
+    background: #fbfcfd;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0;
+    white-space: nowrap;
+  }
+  table.data th .th-inner {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  table.data th .filter-ic { width: 12px; height: 12px; opacity: 0.6; }
+  table.data td {
+    padding: 10px 12px; border-bottom: 1px solid var(--line-2);
+    color: var(--ink);
+    vertical-align: middle;
+  }
+  table.data tbody tr:hover { background: var(--bg-row); }
+  table.data .filter-row td {
+    padding: 6px 10px; background: #fff; border-bottom: 1px solid var(--line);
+  }
+  table.data .filter-row input {
+    width: 100%; height: 26px; border: 1px solid var(--line); border-radius: 4px;
+    padding: 0 6px 0 22px; font-size: 12px;
+    background: #fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%239aa3af' stroke-width='1.5'><circle cx='7' cy='7' r='4.5'/><path d='M13 13l-2.5-2.5'/></svg>") no-repeat 6px center;
+    background-size: 12px;
+  }
+  .checkbox {
+    appearance: none; width: 14px; height: 14px;
+    border: 1px solid #c8cdd6; border-radius: 2px; background: #fff;
+    position: relative; cursor: pointer;
+  }
+  .checkbox:checked { background: var(--brand); border-color: var(--brand); }
+  .checkbox:checked::after {
+    content: ""; position: absolute; left: 3px; top: 0px; width: 5px; height: 9px;
+    border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg);
+  }
+  .row-action { color: var(--ink-3); display: inline-flex; gap: 8px; }
+  .row-action svg:hover { color: var(--brand); cursor: pointer; }
+  .link-cell { color: var(--brand); cursor: pointer; font-weight: 500; }
+  .link-cell:hover { text-decoration: underline; }
+
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; padding: 2px 8px; border-radius: 10px;
+    background: #fff3d6; color: #8a5a00;
+  }
+  .status-pill.ok { background: #e1f5e7; color: #1a7a3b; }
+  .status-pill.review { background: #e1edff; color: #1a4fa8; }
+  .status-pill.draft { background: #f0f1f4; color: #556071; }
+  .status-pill::before { content:""; width:6px; height:6px; border-radius:50%; background: currentColor; }
+
+  /* ========= Modal ========= */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(30,36,48,0.38);
+    display: grid; place-items: center;
+    z-index: 50; animation: fade 120ms ease;
+  }
+  @keyframes fade { from {opacity:0} to {opacity:1} }
+  @keyframes pop { from {opacity:0; transform:translateY(6px) scale(0.98)} to {opacity:1; transform:none} }
+  .modal {
+    width: 480px; background: #fff; border-radius: 10px;
+    padding: 24px 26px 22px;
+    box-shadow: 0 24px 60px rgba(30,36,48,0.25);
+    animation: pop 160ms ease;
+  }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .modal-title { font-size: 18px; font-weight: 700; }
+  .modal-close { background: none; border: 0; color: var(--ink-3); font-size: 18px; cursor: pointer; padding: 4px; }
+  .modal .field { margin-bottom: 14px; }
+  .modal .field label { font-weight: 600; color: var(--ink); font-size: 13px; margin-bottom: 6px; }
+  .modal .field-input {
+    height: 38px; padding: 0 12px; font-size: 14px;
+  }
+  .modal .field-input.focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(31,111,235,0.15); }
+
+  /* ========= Editor form ========= */
+  .form-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 18px; }
+  .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 18px; }
+  .form-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 18px; }
+  .f-label { font-size: 12px; color: #6b7280; font-weight: 500; margin-bottom: 4px; display: block; }
+  .f-input, .f-select {
+    width: 100%; height: 34px; border: 1px solid var(--line);
+    background: #fbfcfd; border-radius: 5px; padding: 0 10px; outline: none;
+  }
+  .f-input:focus, .f-select:focus { background: #fff; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(31,111,235,0.12); }
+  .f-input.filled, .f-select.filled { background: #fff; color: var(--ink); }
+  .f-input::placeholder { color: var(--ink-4); }
+
+  /* Rich text editor */
+  .rte {
+    border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #fff;
+  }
+  .rte-toolbar {
+    display: flex; align-items: center; gap: 2px; padding: 6px 8px;
+    border-bottom: 1px solid var(--line); background: #fafbfc;
+    flex-wrap: wrap;
+  }
+  .rte-btn {
+    background: none; border: 0; padding: 4px 6px; border-radius: 4px;
+    color: var(--ink-2); font-size: 12px; display: inline-flex; align-items: center; gap: 2px;
+    min-width: 22px; min-height: 22px; justify-content: center;
+  }
+  .rte-btn:hover { background: #eef0f4; }
+  .rte-btn.active { background: var(--brand-soft); color: var(--brand); }
+  .rte-sep { width: 1px; height: 16px; background: var(--line); margin: 0 4px; }
+  .rte-body {
+    min-height: 120px; padding: 12px 14px; outline: none; color: var(--ink); line-height: 1.55;
+    font-size: 13px;
+  }
+  .rte-body:empty::before {
+    content: attr(data-placeholder); color: var(--ink-4);
+  }
+
+  /* Inner tables (Epic/PBI) */
+  .inner-table-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 14px 0 8px;
+  }
+  .inner-table-title { font-weight: 600; font-size: 13px; color: var(--ink); }
+  .add-row-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 5px; background: #fff;
+    border: 1px solid var(--line); color: var(--ink-2); font-size: 12px; font-weight: 500;
+  }
+  .add-row-btn:hover { background: var(--bg-soft); border-color: #d3d8e0; }
+
+  table.inner { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  table.inner th { text-align: left; padding: 10px 12px; font-weight: 600; font-size: 12px; color: var(--ink-2); background: #fbfcfd; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  table.inner td { padding: 8px 10px; border-bottom: 1px solid var(--line-2); vertical-align: middle; }
+  table.inner tr:last-child td { border-bottom: 0; }
+  table.inner .cell-input {
+    width: 100%; border: 1px solid transparent; background: transparent;
+    padding: 4px 6px; border-radius: 4px; font-size: 13px; color: var(--ink);
+    outline: none;
+  }
+  table.inner .cell-input:hover { background: #fff; border-color: var(--line-2); }
+  table.inner .cell-input:focus { background: #fff; border-color: var(--brand); box-shadow: 0 0 0 2px rgba(31,111,235,0.12); }
+  .empty-row {
+    text-align: center; padding: 26px; color: var(--ink-4); font-size: 13px; background: #fff;
+  }
+  .row-delete {
+    color: var(--ink-4); cursor: pointer; padding: 4px; border-radius: 4px;
+  }
+  .row-delete:hover { color: var(--err); background: #fef2f2; }
+
+  /* Report breadcrumb */
+  .crumb-bar {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 8px; font-size: 13px;
+  }
+  .crumb-link { color: var(--brand); cursor: pointer; }
+  .crumb-sep { color: var(--ink-4); }
+  .crumb-cur { color: var(--ink-2); }
+  .save-bar {
+    display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px;
+  }
+
+  /* Report (WeeklyPBI) grouped table */
+  table.report { width: 100%; border-collapse: collapse; font-size: 13px; border: 1px solid var(--line); }
+  table.report thead th {
+    background: var(--brand); color: #fff; padding: 10px 14px;
+    text-align: left; font-weight: 600; border-right: 1px solid rgba(255,255,255,0.2);
+  }
+  table.report thead th:last-child { border-right: 0; }
+  table.report thead th.num { text-align: right; width: 90px; }
+  table.report .grp-row td {
+    background: #eef2f7; font-weight: 700; padding: 9px 14px; border-top: 1px solid var(--line);
+  }
+  table.report .grp-row td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  table.report .item-row td {
+    padding: 7px 14px 7px 34px; border-top: 1px solid var(--line-2); color: var(--ink-2);
+    background: #fff;
+  }
+  table.report .item-row td.num { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); padding-right: 14px; padding-left: 0; }
+  table.report .toggle {
+    display: inline-block; width: 12px; height: 12px; margin-right: 6px;
+    border: 1px solid var(--ink-3); color: var(--ink-2);
+    text-align: center; line-height: 10px; font-size: 10px; cursor: pointer; border-radius: 2px;
+    background: #fff;
+  }
+  table.report .total-row td {
+    background: #fff; font-weight: 700; border-top: 2px solid var(--line);
+    padding: 10px 14px;
+  }
+  table.report .total-row td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* KPI chips */
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+  .kpi {
+    border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px;
+    background: linear-gradient(180deg, #fbfcfd, #fff);
+  }
+  .kpi-label { font-size: 11px; color: var(--ink-3); font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi-val { font-size: 20px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .kpi-sub { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+  .progress {
+    height: 6px; background: #edf0f4; border-radius: 3px; overflow: hidden; margin-top: 8px;
+  }
+  .progress > div { height: 100%; background: var(--brand); border-radius: 3px; }
+
+  /* Pagination */
+  .pagi { display: flex; justify-content: flex-end; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--line); background: #fbfcfd; font-size: 12px; color: var(--ink-2); align-items: center;}
+  .pagi-btn { padding: 3px 8px; border: 1px solid var(--line); border-radius: 3px; background: #fff; cursor: pointer; }
+  .pagi-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+  </style>
+  <style>
+    /* Toast for api-helper errors */
+    .toast { position: fixed; top: 16px; right: 16px; background: #2a1215; color:#ff8a80;
+             padding: 10px 14px; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.2);
+             font: 13px/1.4 -apple-system, BlinkMacSystemFont, sans-serif; z-index: 9999;
+             max-width: 360px; }
+    .toast.hidden { display:none; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    window.__TWEAKS__ = { accent: "#1f6feb", density: "comfortable", showKpis: true };
+  </script>
+
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script type="text/babel" data-presets="react">
+    /* === api helper === */
+    function showError(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastT);
+      window.__toastT = setTimeout(() => el.classList.add('hidden'), 3500);
+    }
+    const api = {
+      get:  async (p)     => { const r = await fetch(p);                                                if (!r.ok) { showError('GET ' + p + ' → ' + r.status); throw r; } return r.json(); },
+      send: async (m,p,b) => { const r = await fetch(p, { method: m, headers: { 'Content-Type':'application/json' }, body: b ? JSON.stringify(b) : null }); if (!r.ok) { showError(m + ' ' + p + ' → ' + r.status); throw r; } return r.status === 204 ? null : r.json(); },
+    };
+    window.api = api;
+    window.showError = showError;
+
+    /* === Icons === */
+    // Inline SVG icons — minimal, stroke-based
+    const Icon = {
+      Chevron: (p) => <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" {...p}><path d="M4 6l4 4 4-4"/></svg>,
+      ChevronR: (p) => <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" {...p}><path d="M6 4l4 4-4 4"/></svg>,
+      Plus: (p) => <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" {...p}><path d="M8 3v10M3 8h10"/></svg>,
+      Search: (p) => <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" {...p}><circle cx="7" cy="7" r="4.5"/><path d="M13 13l-2.6-2.6"/></svg>,
+      Filter: (p) => <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" {...p}><path d="M2 4h12M4 8h8M6 12h4"/></svg>,
+      Refresh: (p) => <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" {...p}><path d="M2 8a6 6 0 0 1 10.3-4.2M14 2v4h-4"/><path d="M14 8a6 6 0 0 1-10.3 4.2M2 14v-4h4"/></svg>,
+      Trash: (p) => <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" {...p}><path d="M3 5h10M5 5V3h6v2M6 5v8M10 5v8M5 13h6"/></svg>,
+      Edit: (p) => <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" {...p}><path d="M10.5 3L13 5.5 5.5 13H3v-2.5z"/></svg>,
+      Copy: (p) => <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" {...p}><rect x="5" y="5" width="9" height="9" rx="1"/><path d="M11 5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h2"/></svg>,
+      Calendar: (p) => <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" {...p}><rect x="2.5" y="3.5" width="11" height="10" rx="1"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/></svg>,
+      X: (p) => <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" {...p}><path d="M4 4l8 8M12 4l-8 8"/></svg>,
+      Bell: (p) => <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" {...p}><path d="M8 2a4 4 0 0 0-4 4v3L3 11h10l-1-2V6a4 4 0 0 0-4-4zM6.5 13a1.5 1.5 0 0 0 3 0"/></svg>,
+      Help: (p) => <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" {...p}><circle cx="8" cy="8" r="6"/><path d="M6.5 6.3c0-1 .7-1.6 1.6-1.6.9 0 1.6.6 1.6 1.5 0 .7-.4 1-1 1.4-.5.3-.6.5-.6 1M8 11.5h.01"/></svg>,
+      Sparkle: (p) => <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" {...p}><path d="M8 2l1.4 3.6L13 7l-3.6 1.4L8 12 6.6 8.4 3 7l3.6-1.4z"/></svg>,
+      Grip: (p) => <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" {...p}><circle cx="6" cy="4" r="1"/><circle cx="10" cy="4" r="1"/><circle cx="6" cy="8" r="1"/><circle cx="10" cy="8" r="1"/><circle cx="6" cy="12" r="1"/><circle cx="10" cy="12" r="1"/></svg>,
+      Eye: (p) => <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" {...p}><path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg>,
+    };
+    window.Icon = Icon;
+
+    /* === Sample data (gutted — filled from /api/options on App mount) === */
+    // Dropdown options and editor defaults — filled from /api/options on App mount.
+    window.SAMPLE_REPORTS = [];
+    window.PROJECT_OPTIONS = [];
+    window.WEEK_OPTIONS = [];
+    window.DEFAULT_REPORT_DATA = {
+      general:  { projectName:"", projectManager:"", projectStart:"", projectEnd:"",
+                  reportYear:"", reportWeek:"", weekStart:"", weekEnd:"",
+                  clientName:"", summary:"" },
+      overview: { status:"Active", approvedBudget:"0", currentBudget:"0",
+                  totalHours:"0", overrun:"0", progress:"0" },
+      sprint:   { status:"Not Started", progress:"0%", capacity:"0",
+                  estimate:"0", actual:"0", start:"", end:"" },
+      epics: [], pbis: [], sprintTimesheet: [], weeklyPBI: [],
+    };
+
+    /* === Browse === */
+    // Browse Weekly Status Reports — list view
+    const { useState, useMemo } = React;
+
+    function Browse({ reports, onOpen, onNew, onDelete, onRefresh }) {
+      const [sel, setSel] = useState(new Set());
+      const [filters, setFilters] = useState({});
+      const [adv, setAdv] = useState({ area: '', resource: '', week: '2026 W16 (04/12/2026 - 04/18/2026)', status: '', reviewer: '' });
+
+      const rows = useMemo(() => reports.filter(r =>
+        Object.entries(filters).every(([k, v]) => !v || String(r[k] || '').toLowerCase().includes(v.toLowerCase()))
+      ), [reports, filters]);
+
+      const toggleAll = () => {
+        if (sel.size === rows.length) setSel(new Set());
+        else setSel(new Set(rows.map(r => r.id)));
+      };
+      const toggle = (id) => {
+        const n = new Set(sel); n.has(id) ? n.delete(id) : n.add(id); setSel(n);
+      };
+
+      const statusPill = (s) => {
+        const c = s.includes('Approved') ? 'ok'
+          : s.includes('Review') ? 'review'
+          : s.includes('Draft') ? 'draft' : '';
+        return <span className={'status-pill ' + c}>{s}</span>;
+      };
+
+      return (
+        <div>
+          <div className="page-head">
+            <div className="page-title">Browse Weekly Status Reports</div>
+            <div className="page-designer">
+              <Icon.Sparkle /> Page Designer
+            </div>
+          </div>
+
+          {/* Advanced Search */}
+          <div className="search-panel">
+            <div className="search-title">Advanced Search</div>
+            <div className="search-grid">
+              <div className="field">
+                <label>Area</label>
+                <select className="field-input" value={adv.area} onChange={e=>setAdv({...adv, area:e.target.value})}>
+                  <option value="">All areas</option>
+                  <option>R&D</option><option>PMO</option><option>Operations</option><option>Infrastructure</option>
+                </select>
+              </div>
+              <div className="field">
+                <label>Project Manager</label>
+                <select className="field-input" value={adv.resource} onChange={e=>setAdv({...adv, resource:e.target.value})}>
+                  <option value="">All managers</option>
+                  <option>Louis Lou</option><option>Aaron Methratta</option><option>Michelle Abernethy</option>
+                </select>
+              </div>
+              <div className="field">
+                <label>Week</label>
+                <select className="field-input" value={adv.week} onChange={e=>setAdv({...adv, week:e.target.value})}>
+                  {WEEK_OPTIONS.map(w => <option key={w}>{w}</option>)}
+                </select>
+              </div>
+              <div className="field">
+                <label>Status</label>
+                <select className="field-input" value={adv.status} onChange={e=>setAdv({...adv, status:e.target.value})}>
+                  <option value="">All statuses</option>
+                  <option>Draft</option>
+                  <option>Pending Team Member Submission</option>
+                  <option>Pending Project Manager Review</option>
+                  <option>Approved</option>
+                </select>
+              </div>
+              <div className="field">
+                <label>Reviewer</label>
+                <select className="field-input" value={adv.reviewer} onChange={e=>setAdv({...adv, reviewer:e.target.value})}>
+                  <option value="">All reviewers</option>
+                  <option>Kenneth Price</option><option>Marc Moran</option><option>Michelle Abernethy</option>
+                </select>
+              </div>
+            </div>
+            <div className="search-actions">
+              <button className="btn btn-primary" onClick={()=>onRefresh && onRefresh(adv)}><Icon.Search/> Search</button>
+              <button className="btn btn-ghost" onClick={()=>{ setAdv({area:'',resource:'',week:'2026 W16 (04/12/2026 - 04/18/2026)',status:'',reviewer:''}); setFilters({}); onRefresh && onRefresh({}); }}><Icon.Refresh/> Reset</button>
+            </div>
+          </div>
+
+          {/* Toolbar */}
+          <div className="toolbar">
+            <span className="tool-link primary" onClick={onNew}><Icon.Plus/> New Report</span>
+            <span className="tool-link" onClick={()=>{ if (sel.size === 0) return; if (confirm(`Delete ${sel.size} report(s)?`)) onDelete([...sel]); }}><Icon.Trash/> Delete</span>
+            <span className="tool-link"><Icon.Copy/> Batch Review</span>
+            <span className="tool-link"><Icon.Eye/> Export</span>
+            <span className="toolbar-right">Total: {reports.length}</span>
+          </div>
+
+          {/* Table */}
+          <div className="table-wrap">
+            <table className="data">
+              <thead>
+                <tr>
+                  <th style={{width: 36}}><input type="checkbox" className="checkbox" checked={sel.size === rows.length && rows.length>0} onChange={toggleAll}/></th>
+                  <th style={{width: 72}}>Action</th>
+                  <th style={{width: 110}}><div className="th-inner">Report ID <Icon.Filter className="filter-ic"/></div></th>
+                  <th><div className="th-inner">Project <Icon.Filter className="filter-ic"/></div></th>
+                  <th><div className="th-inner">Report Name <Icon.Filter className="filter-ic"/></div></th>
+                  <th style={{width: 230}}><div className="th-inner">Week <Icon.Filter className="filter-ic"/></div></th>
+                  <th style={{width: 150}}><div className="th-inner">Project Manager <Icon.Filter className="filter-ic"/></div></th>
+                  <th style={{width: 230}}><div className="th-inner">Status <Icon.Filter className="filter-ic"/></div></th>
+                  <th style={{width: 150}}><div className="th-inner">Created On <Icon.Filter className="filter-ic"/></div></th>
+                </tr>
+                <tr className="filter-row">
+                  <td></td><td></td>
+                  <td><input placeholder="" value={filters.id||''} onChange={e=>setFilters({...filters, id:e.target.value})}/></td>
+                  <td><input placeholder="" value={filters.project||''} onChange={e=>setFilters({...filters, project:e.target.value})}/></td>
+                  <td><input placeholder="" value={filters.name||''} onChange={e=>setFilters({...filters, name:e.target.value})}/></td>
+                  <td><input placeholder="" value={filters.week||''} onChange={e=>setFilters({...filters, week:e.target.value})}/></td>
+                  <td><input placeholder="" value={filters.manager||''} onChange={e=>setFilters({...filters, manager:e.target.value})}/></td>
+                  <td><input placeholder="" value={filters.status||''} onChange={e=>setFilters({...filters, status:e.target.value})}/></td>
+                  <td><input placeholder="" value={filters.created||''} onChange={e=>setFilters({...filters, created:e.target.value})}/></td>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map(r => (
+                  <tr key={r.id}>
+                    <td><input type="checkbox" className="checkbox" checked={sel.has(r.id)} onChange={()=>toggle(r.id)}/></td>
+                    <td><span className="row-action"><Icon.Edit onClick={()=>onOpen(r)}/><Icon.Copy/></span></td>
+                    <td><span className="link-cell" onClick={()=>onOpen(r)}>{r.id}</span></td>
+                    <td>{r.project}</td>
+                    <td>{r.name}</td>
+                    <td>{r.week}</td>
+                    <td>{r.manager}</td>
+                    <td>{statusPill(r.status)}</td>
+                    <td>{r.created}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div className="pagi">
+              <span>1–{rows.length} of {reports.length}</span>
+              <button className="pagi-btn">‹</button>
+              <button className="pagi-btn active">1</button>
+              <button className="pagi-btn">2</button>
+              <button className="pagi-btn">3</button>
+              <button className="pagi-btn">›</button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    window.Browse = Browse;
+
+    /* === NewReportModal === */
+    // New Project Status Report modal
+    const { useState: useStateM } = React;
+
+    function NewReportModal({ onClose, onCreate }) {
+      const [form, setForm] = useStateM({
+        project: PROJECT_OPTIONS[0],
+        name: PROJECT_OPTIONS[0] + ' - 2026 W16',
+        week: WEEK_OPTIONS[0],
+        date: '04/19/2026',
+        template: '',
+      });
+      const set = (k,v) => setForm(f => ({...f, [k]:v}));
+
+      const handleProject = (v) => {
+        setForm(f => ({...f, project: v, name: v + ' - 2026 W16'}));
+      };
+
+      return (
+        <div className="modal-overlay" onClick={onClose}>
+          <div className="modal" onClick={e=>e.stopPropagation()}>
+            <div className="modal-head">
+              <div className="modal-title">New Project Status Report</div>
+              <button className="modal-close" onClick={onClose}><Icon.X/></button>
+            </div>
+            <div className="field">
+              <label>Project</label>
+              <div style={{position:'relative'}}>
+                <select className="field-input focus" style={{height:38, paddingLeft:12, width:'100%'}} value={form.project} onChange={e=>handleProject(e.target.value)}>
+                  {PROJECT_OPTIONS.map(p=><option key={p}>{p}</option>)}
+                </select>
+              </div>
+            </div>
+            <div className="field">
+              <label>Report Name</label>
+              <input className="field-input" style={{height:38, padding:'0 12px', width:'100%'}} value={form.name} onChange={e=>set('name',e.target.value)}/>
+            </div>
+            <div className="field">
+              <label>Report Week</label>
+              <select className="field-input" style={{height:38, paddingLeft:12, width:'100%'}} value={form.week} onChange={e=>set('week',e.target.value)}>
+                {WEEK_OPTIONS.map(w=><option key={w}>{w}</option>)}
+              </select>
+            </div>
+            <div className="field">
+              <label>Report Date</label>
+              <div style={{position:'relative'}}>
+                <input className="field-input" style={{height:38, padding:'0 12px 0 34px', width:'100%'}} value={form.date} onChange={e=>set('date',e.target.value)}/>
+                <span style={{position:'absolute', left:10, top:11, color:'var(--ink-3)'}}><Icon.Calendar/></span>
+              </div>
+            </div>
+            <div className="field">
+              <label>Template (optional)</label>
+              <select className="field-input" style={{height:38, paddingLeft:12, width:'100%'}} value={form.template} onChange={e=>set('template',e.target.value)}>
+                <option value="">Select template</option>
+                <option>Standard Weekly — PMO</option>
+                <option>Sprint Review</option>
+                <option>Engineering Weekly</option>
+              </select>
+            </div>
+            <button className="btn btn-primary btn-lg btn-block" style={{marginTop:8}} onClick={()=>onCreate(form)}>Create</button>
+          </div>
+        </div>
+      );
+    }
+
+    window.NewReportModal = NewReportModal;
+
+    /* === Editor === */
+    // Report editor — all collapsible sections
+    const { useState: useStateE } = React;
+
+    // Collapsible section wrapper
+    function Section({ title, children, right, defaultOpen=true }) {
+      const [open, setOpen] = useStateE(defaultOpen);
+      return (
+        <div className="card">
+          <div className="card-head" onClick={()=>setOpen(!open)}>
+            <div className="card-head-left">
+              <Icon.Chevron className={'chev ' + (open ? '' : 'collapsed')} />
+              {title}
+            </div>
+            {right && <div onClick={e=>e.stopPropagation()}>{right}</div>}
+          </div>
+          {open && <div className="card-body">{children}</div>}
+        </div>
+      );
+    }
+
+    function Field({ label, children }) {
+      return <div><label className="f-label">{label}</label>{children}</div>;
+    }
+
+    function RichText({ value, onChange }) {
+      const ref = React.useRef(null);
+      const [active, setActive] = useStateE({});
+      const runCmd = (cmd, val) => {
+        document.execCommand(cmd, false, val);
+        ref.current && ref.current.focus();
+      };
+      React.useEffect(() => {
+        // Seed the contentEditable region with the current value once on mount.
+        const el = ref.current;
+        if (!el) return;
+        const html = value || '';
+        if (el['inner' + 'HTML'] !== html) el['inner' + 'HTML'] = html;
+      }, []);
+      const btns = [
+        {c:'bold', label:<b>B</b>},
+        {c:'italic', label:<i>I</i>},
+        {c:'underline', label:<u>U</u>},
+        {c:'strikeThrough', label:<s>S</s>},
+      ];
+      return (
+        <div className="rte">
+          <div className="rte-toolbar">
+            {btns.map(b => <button key={b.c} className="rte-btn" onMouseDown={e=>{e.preventDefault(); runCmd(b.c);}}>{b.label}</button>)}
+            <span className="rte-sep"/>
+            <button className="rte-btn" onMouseDown={e=>{e.preventDefault(); runCmd('formatBlock','H1');}}>H1</button>
+            <button className="rte-btn" onMouseDown={e=>{e.preventDefault(); runCmd('formatBlock','H2');}}>H2</button>
+            <button className="rte-btn" onMouseDown={e=>{e.preventDefault(); runCmd('formatBlock','H3');}}>H3</button>
+            <span className="rte-sep"/>
+            <button className="rte-btn" onMouseDown={e=>{e.preventDefault(); runCmd('insertUnorderedList');}}>•</button>
+            <button className="rte-btn" onMouseDown={e=>{e.preventDefault(); runCmd('insertOrderedList');}}>1.</button>
+            <button className="rte-btn" onMouseDown={e=>{e.preventDefault(); runCmd('formatBlock','BLOCKQUOTE');}}>❝</button>
+            <span className="rte-sep"/>
+            <button className="rte-btn" onMouseDown={e=>{e.preventDefault(); runCmd('justifyLeft');}}>⟸</button>
+            <button className="rte-btn" onMouseDown={e=>{e.preventDefault(); runCmd('justifyCenter');}}>≡</button>
+            <button className="rte-btn" onMouseDown={e=>{e.preventDefault(); runCmd('justifyRight');}}>⟹</button>
+            <span className="rte-sep"/>
+            <button className="rte-btn" onMouseDown={e=>{e.preventDefault(); runCmd('undo');}}>↶</button>
+            <button className="rte-btn" onMouseDown={e=>{e.preventDefault(); runCmd('redo');}}>↷</button>
+          </div>
+          <div ref={ref} className="rte-body" contentEditable suppressContentEditableWarning
+            data-placeholder="Write a summary of this week…"
+            onInput={e=>onChange && onChange(e.currentTarget.innerHTML)} />
+        </div>
+      );
+    }
+
+    // Editable table
+    function EditableTable({ columns, rows, setRows, emptyText }) {
+      const updateCell = (i, key, val) => {
+        const next = rows.slice();
+        next[i] = {...next[i], [key]: val};
+        setRows(next);
+      };
+      const removeRow = (i) => {
+        const n = rows.slice(); n.splice(i,1); setRows(n);
+      };
+      return (
+        <table className="inner">
+          <thead>
+            <tr>
+              {columns.map(c => <th key={c.key} style={c.width?{width:c.width}:null}>{c.label}</th>)}
+              <th style={{width: 36}}></th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.length === 0 && (
+              <tr><td colSpan={columns.length+1} className="empty-row">{emptyText}</td></tr>
+            )}
+            {rows.map((r,i) => (
+              <tr key={i}>
+                {columns.map(c => (
+                  <td key={c.key}>
+                    <input className="cell-input" value={r[c.key] ?? ''} onChange={e=>updateCell(i,c.key,e.target.value)}/>
+                  </td>
+                ))}
+                <td><span className="row-delete" onClick={()=>removeRow(i)}><Icon.Trash/></span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      );
+    }
+
+    // Reports grouped table (WeeklyPBI)
+    function WeeklyPBIReport({ groups, onToggle }) {
+      const total = groups.reduce((s,g)=>s+g.total, 0);
+      return (
+        <table className="report">
+          <thead>
+            <tr>
+              <th>Tasks</th>
+              <th className="num">Effort</th>
+              <th className="num">Working Hours</th>
+            </tr>
+          </thead>
+          <tbody>
+            {groups.map((g,gi) => (
+              <React.Fragment key={gi}>
+                <tr className="grp-row">
+                  <td>
+                    <span className="toggle" onClick={()=>onToggle(gi)}>{g.open ? '−' : '+'}</span>
+                    {g.title}
+                  </td>
+                  <td className="num">{g.total.toFixed(2)}</td>
+                  <td className="num">{g.total.toFixed(2)}</td>
+                </tr>
+                {g.open && g.items.map(([name,hrs],ii) => (
+                  <tr key={ii} className="item-row">
+                    <td>{name}</td>
+                    <td className="num">{hrs.toFixed(2)}</td>
+                    <td className="num">{hrs.toFixed(2)}</td>
+                  </tr>
+                ))}
+              </React.Fragment>
+            ))}
+            <tr className="total-row">
+              <td>Total</td>
+              <td className="num">{total.toFixed(2)}</td>
+              <td className="num">{total.toFixed(2)}</td>
+            </tr>
+          </tbody>
+        </table>
+      );
+    }
+
+    function Editor({ report, onBack, onSaved }) {
+      const [data, setData] = useStateE(DEFAULT_REPORT_DATA);
+      const [loading, setLoading] = useStateE(true);
+
+      React.useEffect(() => {
+        setLoading(true);
+        api.get('/api/reports/' + encodeURIComponent(report.code)).then(full => {
+          setData({
+            general:          full.general,
+            overview:         full.overview,
+            sprint:           full.sprint,
+            epics:            full.epics,
+            pbis:             full.pbis,
+            sprintTimesheet:  full.sprintTimesheet,
+            weeklyPBI:        full.weeklyPBI,
+          });
+          setLoading(false);
+        }).catch(()=> setLoading(false));
+      }, [report.code]);
+
+      const buildPayload = () => ({
+        code:    report.code,
+        project: report.project,
+        name:    report.name,
+        week:    report.week,
+        manager: report.manager,
+        status:  report.status,
+        general: data.general,
+        overview: { ...data.overview, totalHours: 0 /* recomputed server-side */ },
+        sprint:   data.sprint,
+        epics:    data.epics,
+        pbis:     data.pbis,
+        sprintTimesheet: data.sprintTimesheet,
+        weeklyPBI: data.weeklyPBI,
+      });
+
+      const saveDraft = async () => {
+        const saved = await api.send('PUT', '/api/reports/' + encodeURIComponent(report.code), buildPayload());
+        onSaved && onSaved(saved);
+        showError('Saved.'); // reuse the toast component as a light status message
+      };
+
+      const submitForReview = async () => {
+        await api.send('PUT', '/api/reports/' + encodeURIComponent(report.code), buildPayload());
+        await api.send('PATCH', '/api/reports/' + encodeURIComponent(report.code) + '/status', { status: 'Pending Project Manager Review' });
+        onSaved && onSaved();
+        onBack();
+      };
+
+      const set = (sec, obj) => setData(d => ({...d, [sec]: {...d[sec], ...obj}}));
+      const setList = (key, val) => setData(d => ({...d, [key]: val}));
+
+      const addEpic = () => setList('epics', [...data.epics, {id:'', title:'', status:'Not Started', effort:0, actual:0, remaining:0}]);
+      const addPbi = () => setList('pbis', [...data.pbis, {id:'', name:'', status:'Not Started', est:0, actual:0, remaining:0}]);
+      const addTs = () => setList('sprintTimesheet', [...data.sprintTimesheet, {task:'', resource:'', hours:0, desc:''}]);
+
+      const toggleGrp = (gi) => {
+        const next = data.weeklyPBI.slice();
+        next[gi] = {...next[gi], open: !next[gi].open};
+        setList('weeklyPBI', next);
+      };
+
+      const progressNum = parseFloat(data.overview.progress) || 0;
+
+      if (loading) return <div style={{padding:40, color:'#6b7280'}}>Loading report…</div>;
+
+      return (
+        <div>
+          <div className="crumb-bar">
+            <span className="crumb-link" onClick={onBack}>Browse Weekly Status Reports</span>
+            <span className="crumb-sep">›</span>
+            <span className="crumb-cur">{report.id} — {report.name}</span>
+          </div>
+          <div className="page-head">
+            <div>
+              <div className="page-title">{report.name}</div>
+              <div style={{color:'var(--ink-3)', fontSize:12, marginTop:2}}>
+                {report.project} · {report.week} · <span className="status-pill" style={{fontSize:11}}>{report.status}</span>
+              </div>
+            </div>
+            <div style={{display:'flex', gap:8}}>
+              <button className="btn btn-ghost" onClick={()=>window.print()}>Preview</button>
+              <button className="btn btn-ghost" onClick={saveDraft}>Save Draft</button>
+              <button className="btn btn-primary" onClick={submitForReview}>Submit for Review</button>
+            </div>
+          </div>
+
+          {window.__TWEAKS__?.showKpis !== false && (
+            <div className="kpi-row">
+              <div className="kpi">
+                <div className="kpi-label">Sprint Progress</div>
+                <div className="kpi-val">{data.sprint.progress}</div>
+                <div className="kpi-sub">Sprint 5 · ends {data.sprint.end}</div>
+                <div className="progress"><div style={{width: data.sprint.progress}}/></div>
+              </div>
+              <div className="kpi">
+                <div className="kpi-label">Hours Used</div>
+                <div className="kpi-val">{data.overview.totalHours}</div>
+                <div className="kpi-sub">of {data.overview.approvedBudget} approved</div>
+                <div className="progress"><div style={{width: (parseFloat(data.overview.totalHours)/parseFloat(data.overview.approvedBudget)*100)+'%'}}/></div>
+              </div>
+              <div className="kpi">
+                <div className="kpi-label">Project Progress</div>
+                <div className="kpi-val">{progressNum}%</div>
+                <div className="kpi-sub">On track</div>
+                <div className="progress"><div style={{width: progressNum+'%'}}/></div>
+              </div>
+              <div className="kpi">
+                <div className="kpi-label">Status</div>
+                <div className="kpi-val" style={{fontSize:18}}>{data.overview.status}</div>
+                <div className="kpi-sub">Overrun: {data.overview.overrun} hrs</div>
+                <div className="progress"><div style={{width: '10%', background:'var(--ok)'}}/></div>
+              </div>
+            </div>
+          )}
+
+          {/* General */}
+          <Section title="General" right={<button className="refresh-btn"><Icon.Refresh/> Refresh</button>}>
+            <div className="form-grid" style={{marginBottom:14}}>
+              <Field label="Project Name"><input className="f-input filled" value={data.general.projectName} onChange={e=>set('general',{projectName:e.target.value})}/></Field>
+              <Field label="Project Manager"><input className="f-input filled" value={data.general.projectManager} onChange={e=>set('general',{projectManager:e.target.value})}/></Field>
+              <Field label="Project Start Date"><input className="f-input filled" value={data.general.projectStart} onChange={e=>set('general',{projectStart:e.target.value})}/></Field>
+              <Field label="Project End Date"><input className="f-input filled" value={data.general.projectEnd} onChange={e=>set('general',{projectEnd:e.target.value})}/></Field>
+              <Field label="Report Year"><input className="f-input filled" value={data.general.reportYear} onChange={e=>set('general',{reportYear:e.target.value})}/></Field>
+              <Field label="Report Week"><input className="f-input filled" value={data.general.reportWeek} onChange={e=>set('general',{reportWeek:e.target.value})}/></Field>
+              <Field label="Report Week Start Date"><input className="f-input filled" value={data.general.weekStart} onChange={e=>set('general',{weekStart:e.target.value})}/></Field>
+              <Field label="Report Week End Date"><input className="f-input filled" value={data.general.weekEnd} onChange={e=>set('general',{weekEnd:e.target.value})}/></Field>
+            </div>
+            <div style={{marginBottom:14, width:'25%', paddingRight:9}}>
+              <Field label="Client Name"><input className="f-input filled" value={data.general.clientName} onChange={e=>set('general',{clientName:e.target.value})}/></Field>
+            </div>
+            <div>
+              <label className="f-label">Summary</label>
+              <RichText value={data.general.summary} onChange={v=>set('general',{summary:v})}/>
+            </div>
+          </Section>
+
+          {/* Project Overview */}
+          <Section title="Project Overview" right={<button className="refresh-btn"><Icon.Refresh/> Refresh</button>}>
+            <div className="form-grid-2">
+              <Field label="Status">
+                <select className="f-select filled" value={data.overview.status} onChange={e=>set('overview',{status:e.target.value})}>
+                  <option>Active</option><option>On Hold</option><option>At Risk</option><option>Closed</option>
+                </select>
+              </Field>
+              <Field label="Approved Budget"><input className="f-input" placeholder="Approved Budget" value={data.overview.approvedBudget} onChange={e=>set('overview',{approvedBudget:e.target.value})}/></Field>
+              <Field label="Current Budget"><input className="f-input filled" value={data.overview.currentBudget} onChange={e=>set('overview',{currentBudget:e.target.value})}/></Field>
+              <Field label="Total Working Hours"><input className="f-input filled" value={data.overview.totalHours} onChange={e=>set('overview',{totalHours:e.target.value})}/></Field>
+              <Field label="Overrun Budget Hours"><input className="f-input" placeholder="Overrun Budget Hours" value={data.overview.overrun} onChange={e=>set('overview',{overrun:e.target.value})}/></Field>
+              <Field label="Project Progress Indicator (%)"><input className="f-input filled" value={data.overview.progress} onChange={e=>set('overview',{progress:e.target.value})}/></Field>
+            </div>
+          </Section>
+
+          {/* Current Sprint */}
+          <Section title="Current Sprint">
+            <div className="form-grid-2">
+              <Field label="Sprint Status">
+                <select className="f-select filled" value={data.sprint.status} onChange={e=>set('sprint',{status:e.target.value})}>
+                  <option>Not Started</option><option>In Progress</option><option>In Review</option><option>Completed</option>
+                </select>
+              </Field>
+              <Field label="Current Sprint Progress"><input className="f-input filled" value={data.sprint.progress} onChange={e=>set('sprint',{progress:e.target.value})}/></Field>
+              <Field label="Sprint Capacity"><input className="f-input filled" value={data.sprint.capacity} onChange={e=>set('sprint',{capacity:e.target.value})}/></Field>
+              <Field label="Sprint Estimate Effort"><input className="f-input filled" value={data.sprint.estimate} onChange={e=>set('sprint',{estimate:e.target.value})}/></Field>
+              <Field label="Sprint Actual Hours"><input className="f-input filled" value={data.sprint.actual} onChange={e=>set('sprint',{actual:e.target.value})}/></Field>
+              <Field label="Sprint Start Date"><input className="f-input filled" value={data.sprint.start} onChange={e=>set('sprint',{start:e.target.value})}/></Field>
+              <Field label="Sprint End Date"><input className="f-input filled" value={data.sprint.end} onChange={e=>set('sprint',{end:e.target.value})}/></Field>
+            </div>
+          </Section>
+
+          {/* Project Progress */}
+          <Section title="Project Progress">
+            <div className="inner-table-head">
+              <div className="inner-table-title">Epic View</div>
+              <button className="add-row-btn" onClick={addEpic}><Icon.Plus/> Add Row</button>
+            </div>
+            <EditableTable
+              columns={[
+                {key:'id', label:'ID', width:110},
+                {key:'title', label:'Epic Title'},
+                {key:'status', label:'Status', width:130},
+                {key:'effort', label:'Total Effort', width:110},
+                {key:'actual', label:'Actual Hours', width:120},
+                {key:'remaining', label:'Remaining Hours', width:140},
+              ]}
+              rows={data.epics}
+              setRows={v=>setList('epics', v)}
+              emptyText={`No data yet. Click "Add Row" to start.`}
+            />
+
+            <div className="inner-table-head">
+              <div className="inner-table-title">PBI View</div>
+              <button className="add-row-btn" onClick={addPbi}><Icon.Plus/> Add Row</button>
+            </div>
+            <EditableTable
+              columns={[
+                {key:'id', label:'ID', width:110},
+                {key:'name', label:'PBI Name'},
+                {key:'status', label:'Status', width:130},
+                {key:'est', label:'Estimated Hours', width:140},
+                {key:'actual', label:'Actual Hours', width:120},
+                {key:'remaining', label:'Remaining Hours', width:140},
+              ]}
+              rows={data.pbis}
+              setRows={v=>setList('pbis', v)}
+              emptyText={`No data yet. Click "Add Row" to start.`}
+            />
+
+            <div className="inner-table-head">
+              <div className="inner-table-title">Sprint Timesheet Data</div>
+              <button className="add-row-btn" onClick={addTs}><Icon.Plus/> Add Row</button>
+            </div>
+            <EditableTable
+              columns={[
+                {key:'task', label:'Task'},
+                {key:'resource', label:'Resource', width:150},
+                {key:'hours', label:'Working Hours', width:130},
+                {key:'desc', label:'Work Description'},
+              ]}
+              rows={data.sprintTimesheet}
+              setRows={v=>setList('sprintTimesheet', v)}
+              emptyText={`No data yet. Click "Add Row" to start.`}
+            />
+          </Section>
+
+          {/* Timesheet */}
+          <Section title="Timesheet" right={<button className="refresh-btn"><Icon.Refresh/> Refresh</button>}>
+            <div style={{fontSize:13, fontWeight:600, marginBottom:8}}>Timesheet</div>
+            <table className="inner">
+              <thead>
+                <tr>
+                  <th>Task</th>
+                  <th style={{width:160}}>Resource</th>
+                  <th style={{width:160}}>Working Hours</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.sprintTimesheet.map((r,i) => (
+                  <tr key={i}>
+                    <td style={{padding:'8px 10px'}}>{r.task}</td>
+                    <td style={{padding:'8px 10px'}}>{r.resource}</td>
+                    <td style={{padding:'8px 10px', fontVariantNumeric:'tabular-nums'}}>{parseFloat(r.hours).toFixed(2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Section>
+
+          {/* Reports */}
+          <Section title="Reports">
+            <div style={{fontSize:13, fontWeight:600, marginBottom:8}}>WeeklyPBI</div>
+            <WeeklyPBIReport groups={data.weeklyPBI} onToggle={toggleGrp}/>
+          </Section>
+
+          <div className="save-bar">
+            <button className="btn btn-ghost" onClick={onBack}>Cancel</button>
+            <button className="btn btn-ghost" onClick={saveDraft}>Save Draft</button>
+            <button className="btn btn-primary" onClick={submitForReview}>Submit for Review</button>
+          </div>
+        </div>
+      );
+    }
+
+    window.Editor = Editor;
+
+    /* === App === */
+    // Main app — top nav, routing between Browse / Editor
+    const { useState: useStateA, useEffect: useEffectA } = React;
+
+    function TopNav({ current }) {
+      const items = ['Skill Inventory','Performance Evaluation','Implementation','Network Change Plan','Resource','Projects','Utilities'];
+      return (
+        <div className="topnav">
+          <div className="brand"><div className="brand-mark">P</div>PLANNER</div>
+          <div className="navitems">
+            {items.map(n => <div key={n} className={'navitem ' + (n===current?'active':'')}>{n}</div>)}
+          </div>
+          <div className="nav-right">
+            <Icon.Help/>
+            <div className="divider-v"/>
+            <div style={{position:'relative'}}>
+              <Icon.Bell/>
+              <span style={{position:'absolute', top:-4, right:-5, width:7, height:7, background:'#ff5656', borderRadius:'50%', border:'1.5px solid #2a5da9'}}/>
+            </div>
+            <div className="avatar">LL</div>
+          </div>
+        </div>
+      );
+    }
+
+    function Tweaks({ tweaks, onChange, visible }) {
+      if (!visible) return null;
+      return (
+        <div style={{position:'fixed', right:18, bottom:18, width:260, background:'#fff', border:'1px solid var(--line)', borderRadius:8, boxShadow:'0 10px 30px rgba(30,36,48,0.14)', padding:14, zIndex:40, fontSize:12}}>
+          <div style={{fontWeight:700, fontSize:13, marginBottom:10}}>Tweaks</div>
+          <label style={{display:'block', color:'var(--ink-3)', marginBottom:4}}>Accent color</label>
+          <div style={{display:'flex', gap:6, marginBottom:12}}>
+            {['#1f6feb','#2b5fb0','#0b7a6c','#7c3aed','#d97706','#c0392b'].map(c => (
+              <button key={c} onClick={()=>{ onChange({accent:c}); document.documentElement.style.setProperty('--brand', c); }} style={{width:22, height:22, borderRadius:4, border: tweaks.accent===c ? '2px solid #111' : '1px solid #ddd', background:c, cursor:'pointer'}}/>
+            ))}
+          </div>
+          <label style={{display:'flex', alignItems:'center', gap:6, marginBottom:8}}>
+            <input type="checkbox" checked={tweaks.showKpis !== false} onChange={e=>{onChange({showKpis: e.target.checked});}}/>
+            Show KPI strip in editor
+          </label>
+          <label style={{display:'block', color:'var(--ink-3)', marginTop:8, marginBottom:4}}>Density</label>
+          <select value={tweaks.density} onChange={e=>onChange({density:e.target.value})} style={{width:'100%', padding:4}}>
+            <option value="comfortable">Comfortable</option>
+            <option value="compact">Compact</option>
+          </select>
+        </div>
+      );
+    }
+
+    function App() {
+      const [view, setView] = useStateA('browse'); // 'browse' | 'editor'
+      const [openReport, setOpenReport] = useStateA(null);
+      const [showNew, setShowNew] = useStateA(false);
+      const [reports, setReports] = useStateA([]);
+      const [options, setOptions] = useStateA({ projects: [], weeks: [], managers: [], reviewers: [], areas: [], statuses: [] });
+
+      const refreshReports = (adv) => {
+        const params = new URLSearchParams();
+        if (adv) {
+          if (adv.resource) params.set('manager', adv.resource);
+          if (adv.week)     params.set('week', adv.week);
+          if (adv.status)   params.set('status', adv.status);
+          if (adv.area)     params.set('area', adv.area);
+          if (adv.reviewer) params.set('reviewer', adv.reviewer);
+        }
+        const qs = params.toString() ? '?' + params.toString() : '';
+        return api.get('/api/reports' + qs).then(r => {
+          // Map list-item DTOs into the shape the Browse component expects.
+          setReports(r.items.map(i => ({
+            id: i.code, code: i.code, project: i.project, name: i.name,
+            week: i.week, manager: i.manager, status: i.status, created: i.created,
+          })));
+        });
+      };
+
+      useEffectA(() => {
+        refreshReports();
+        api.get('/api/options').then(o => {
+          setOptions(o);
+          window.PROJECT_OPTIONS = o.projects;
+          window.WEEK_OPTIONS    = o.weeks;
+        });
+      }, []);
+
+      const [tweaks, setTweaks] = useStateA(window.__TWEAKS__);
+      const [tweakVisible, setTweakVisible] = useStateA(false);
+
+      useEffectA(() => {
+        document.documentElement.style.setProperty('--brand', tweaks.accent);
+      }, []);
+
+      // Restore persisted view
+      useEffectA(() => {
+        const s = localStorage.getItem('psr_view');
+        if (s) {
+          try {
+            const o = JSON.parse(s);
+            if (o.view === 'editor' && o.id) {
+              // Best-effort restore: re-fetch the persisted report by code.
+              api.get('/api/reports/' + encodeURIComponent(o.id)).then(full => {
+                setOpenReport({
+                  code: full.code, id: full.code,
+                  project: full.project, name: full.name, week: full.week,
+                  manager: full.manager, status: full.status, created: full.created,
+                });
+                setView('editor');
+              }).catch(()=>{/* stale id — stay on browse */});
+            }
+          } catch(e){}
+        }
+      }, []);
+      useEffectA(() => {
+        localStorage.setItem('psr_view', JSON.stringify({view, id: openReport?.id}));
+      }, [view, openReport]);
+
+      // Tweaks protocol
+      useEffectA(() => {
+        const onMsg = (e) => {
+          const m = e.data || {};
+          if (m.type === '__activate_edit_mode') setTweakVisible(true);
+          if (m.type === '__deactivate_edit_mode') setTweakVisible(false);
+        };
+        window.addEventListener('message', onMsg);
+        window.parent.postMessage({type:'__edit_mode_available'}, '*');
+        return () => window.removeEventListener('message', onMsg);
+      }, []);
+
+      const updateTweaks = (patch) => {
+        const next = {...tweaks, ...patch};
+        setTweaks(next);
+        window.parent.postMessage({type:'__edit_mode_set_keys', edits: patch}, '*');
+        window.__TWEAKS__ = next;
+      };
+
+      const openReportFn = (r) => { setOpenReport(r); setView('editor'); };
+
+      const createReport = async (form) => {
+        const dto = await api.send('POST', '/api/reports', {
+          project: form.project, name: form.name, week: form.week, template: form.template,
+        });
+        await refreshReports();
+        setShowNew(false);
+        openReportFn({
+          code: dto.code, id: dto.code,
+          project: dto.project, name: dto.name, week: dto.week,
+          manager: dto.manager, status: dto.status, created: dto.created,
+        });
+      };
+
+      const deleteReports = async (codes) => {
+        await api.send('DELETE', '/api/reports', { codes });
+        await refreshReports();
+      };
+
+      return (
+        <>
+          <TopNav current="Projects"/>
+          <div className="page" data-screen-label={view === 'browse' ? '01 Browse' : '02 Editor'}>
+            {view === 'browse' && <Browse reports={reports} onOpen={openReportFn} onNew={()=>setShowNew(true)} onDelete={deleteReports} onRefresh={refreshReports}/>}
+            {view === 'editor' && openReport && <Editor report={openReport} onBack={async ()=>{ await refreshReports(); setView('browse'); }} onSaved={refreshReports}/>}
+          </div>
+          {showNew && <NewReportModal onClose={()=>setShowNew(false)} onCreate={createReport}/>}
+          <Tweaks tweaks={tweaks} onChange={updateTweaks} visible={tweakVisible}/>
+        </>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+  </script>
+</body>
+</html>

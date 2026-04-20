@@ -1,0 +1,10 @@
+bin/
+obj/
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+.vs/
+.idea/
+*.user
+.claude/

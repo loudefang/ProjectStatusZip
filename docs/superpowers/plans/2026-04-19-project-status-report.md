@@ -2,11 +2,13 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Build a working Project Status Report web app on a classic three-tier .NET 10 + SQLite backend, with the existing `standalone.html` prototype rewired against a REST API and served as a static file.
+**Goal:** Build a working Project Status Report web app on a classic three-tier .NET 9 + SQLite backend, with the existing `standalone.html` prototype rewired against a REST API and served as a static file.
 
 **Architecture:** Three .NET projects (`ProjectStatus.Web` → `ProjectStatus.Business` → `ProjectStatus.Data`). EF Core Code-First against SQLite. ASP.NET Core serves both `/api/*` and `wwwroot/index.html` on `http://localhost:5000`. Frontend is assembled from the already-extracted React + Babel pieces in `_unpacked/` and persists full editor state via the API.
 
-**Tech Stack:** .NET 10, ASP.NET Core, EF Core 10 + SQLite, FluentValidation, xUnit, React 18 + Babel-standalone (CDN).
+**Tech Stack:** .NET 9, ASP.NET Core, EF Core 9 + SQLite, FluentValidation, xUnit, React 18 + Babel-standalone (CDN).
+
+> **Framework note:** The original request was .NET 10, but the only SDK available locally is .NET 9.0.306. The plan targets `net9.0` for now; migrating to `net10.0` later is a matter of bumping `global.json`, the `TargetFramework` in each `.csproj`, and the EF Core / AspNetCore.Mvc.Testing package versions.
 
 **Reference documents:**
 - Spec: `docs/superpowers/specs/2026-04-19-project-status-report-design.md`
@@ -19,11 +21,11 @@
 Before Task 1, verify tools:
 
 ```bash
-dotnet --version   # expect 10.x
+dotnet --version   # expect 9.x
 node --version     # expect 18+ (only used to re-read bundle if needed)
 ```
 
-If `dotnet --version` fails, install the .NET 10 SDK from https://dotnet.microsoft.com/ and retry.
+If `dotnet --version` fails, install the .NET 9 SDK from https://dotnet.microsoft.com/ and retry.
 
 ---
 
@@ -116,7 +118,7 @@ Create `global.json`:
 ```json
 {
   "sdk": {
-    "version": "10.0.100",
+    "version": "9.0.100",
     "rollForward": "latestFeature"
   }
 }
@@ -144,10 +146,10 @@ Run from repo root:
 
 ```bash
 dotnet new sln -n ProjectStatus
-dotnet new classlib -o src/ProjectStatus.Data -n ProjectStatus.Data --framework net10.0
-dotnet new classlib -o src/ProjectStatus.Business -n ProjectStatus.Business --framework net10.0
-dotnet new webapi -o src/ProjectStatus.Web -n ProjectStatus.Web --framework net10.0 --no-openapi
-dotnet new xunit -o tests/ProjectStatus.Tests -n ProjectStatus.Tests --framework net10.0
+dotnet new classlib -o src/ProjectStatus.Data -n ProjectStatus.Data --framework net9.0
+dotnet new classlib -o src/ProjectStatus.Business -n ProjectStatus.Business --framework net9.0
+dotnet new webapi -o src/ProjectStatus.Web -n ProjectStatus.Web --framework net9.0 --no-openapi
+dotnet new xunit -o tests/ProjectStatus.Tests -n ProjectStatus.Tests --framework net9.0
 
 rm src/ProjectStatus.Data/Class1.cs
 rm src/ProjectStatus.Business/Class1.cs
@@ -168,12 +170,12 @@ dotnet add tests/ProjectStatus.Tests  reference src/ProjectStatus.Web src/Projec
 - [ ] **Step 5: Add NuGet packages**
 
 ```bash
-dotnet add src/ProjectStatus.Data      package Microsoft.EntityFrameworkCore.Sqlite --version 10.0.0
-dotnet add src/ProjectStatus.Data      package Microsoft.EntityFrameworkCore.Design  --version 10.0.0
+dotnet add src/ProjectStatus.Data      package Microsoft.EntityFrameworkCore.Sqlite --version 9.0.*
+dotnet add src/ProjectStatus.Data      package Microsoft.EntityFrameworkCore.Design  --version 9.0.*
 dotnet add src/ProjectStatus.Business  package FluentValidation                      --version 11.*
-dotnet add src/ProjectStatus.Web       package Microsoft.EntityFrameworkCore.Design  --version 10.0.0
-dotnet add tests/ProjectStatus.Tests   package Microsoft.AspNetCore.Mvc.Testing      --version 10.0.0
-dotnet add tests/ProjectStatus.Tests   package Microsoft.EntityFrameworkCore.Sqlite  --version 10.0.0
+dotnet add src/ProjectStatus.Web       package Microsoft.EntityFrameworkCore.Design  --version 9.0.*
+dotnet add tests/ProjectStatus.Tests   package Microsoft.AspNetCore.Mvc.Testing      --version 9.0.*
+dotnet add tests/ProjectStatus.Tests   package Microsoft.EntityFrameworkCore.Sqlite  --version 9.0.*
 dotnet add tests/ProjectStatus.Tests   package FluentAssertions                      --version 6.*
 ```
 
@@ -457,7 +459,8 @@ git commit -m "feat(data): add AppDbContext with cascade relationships"
 - [ ] **Step 1: Install EF CLI if missing**
 
 ```bash
-dotnet tool install --global dotnet-ef --version 10.0.0 2>/dev/null || dotnet tool update --global dotnet-ef --version 10.0.0
+dotnet tool install --global dotnet-ef --version 9.0.* 2>/dev/null || dotnet tool update --global dotnet-ef --version 9.0.*
+# If dotnet-ef is not on PATH after install, add: export PATH="$HOME/.dotnet/tools:$PATH"
 ```
 
 - [ ] **Step 2: Generate migration**
@@ -2831,7 +2834,7 @@ Create `README.md`:
 # Project Status Report
 
 Classic three-tier web app for browsing, searching, adding, modifying, and deleting
-Project Status Reports. Backend: .NET 10 + SQLite. Frontend: the rewired
+Project Status Reports. Backend: .NET 9 + SQLite. Frontend: the rewired
 `standalone.html` prototype served as a static file.
 
 ## Architecture
@@ -2852,7 +2855,7 @@ Browser (/index.html)
 
 ## Prerequisites
 
-- .NET 10 SDK (pinned in `global.json`)
+- .NET 9 SDK (pinned in `global.json`)
 - Node (only needed if you want to regenerate `_unpacked/` from the original prototype)
 
 ## Run

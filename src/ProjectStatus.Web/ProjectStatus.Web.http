@@ -1,0 +1,6 @@
+@ProjectStatus.Web_HostAddress = http://localhost:5103
+
+GET {{ProjectStatus.Web_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
