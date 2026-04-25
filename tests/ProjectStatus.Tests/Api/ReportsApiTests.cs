@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
@@ -99,6 +101,17 @@ public class TestAppFactory : WebApplicationFactory<Program>
                 d => d.ServiceType == typeof(DbContextOptions<AppDbContext>));
             if (descriptor != null) services.Remove(descriptor);
             services.AddDbContext<AppDbContext>(o => o.UseSqlite(_conn));
+
+            // Replace the real Azure AD JwtBearer handler with a test handler so
+            // tests can fake roles via the X-Test-Roles header. We register a new
+            // "Test" scheme and make it the default; the production "Bearer"
+            // scheme is left registered but unused.
+            services.AddAuthentication(o =>
+            {
+                o.DefaultAuthenticateScheme = "Test";
+                o.DefaultChallengeScheme    = "Test";
+            })
+            .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>("Test", _ => { });
         });
     }
 

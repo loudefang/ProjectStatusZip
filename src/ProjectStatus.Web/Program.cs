@@ -1,5 +1,7 @@
 using FluentValidation;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Identity.Web;
 using ProjectStatus.Business.Dtos;
 using ProjectStatus.Business.Services;
 using ProjectStatus.Business.Validation;
@@ -27,6 +29,14 @@ builder.Services.AddScoped<IOptionsService, OptionsService>();
 builder.Services.AddScoped<IValidator<CreateReportDto>, CreateReportValidator>();
 builder.Services.AddScoped<IValidator<ReportDto>, ReportValidator>();
 
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddMicrosoftIdentityWebApi(builder.Configuration.GetSection("AzureAd"));
+
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("reports.read", p => p.RequireRole("Reports.Read", "Reports.Write"))
+    .AddPolicy("reports.write", p => p.RequireRole("Reports.Write"));
+
 var app = builder.Build();
 
 // Run migrations + seed on startup
@@ -40,6 +50,10 @@ using (var scope = app.Services.CreateScope())
 app.UseMiddleware<ExceptionMiddleware>();
 app.UseDefaultFiles();
 app.UseStaticFiles();
+
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.MapControllers();
 
 app.Run();
