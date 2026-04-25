@@ -8,3 +8,7 @@ obj/
 .idea/
 *.user
 .claude/
+.playwright-mcp/
+*.png
+__pycache__/
+*.pyc
