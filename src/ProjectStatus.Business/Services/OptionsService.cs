@@ -19,10 +19,10 @@ public class OptionsService : IOptionsService
         },
         Weeks = new[]
         {
-            "2026 W16 (04/12/2026 - 04/18/2026)",
-            "2026 W15 (04/05/2026 - 04/11/2026)",
-            "2026 W14 (03/29/2026 - 04/04/2026)",
-            "2026 W13 (03/22/2026 - 03/28/2026)",
+            "2026 16 (2026-04-12 - 2026-04-18)",
+            "2026 15 (2026-04-05 - 2026-04-11)",
+            "2026 14 (2026-03-29 - 2026-04-04)",
+            "2026 13 (2026-03-22 - 2026-03-28)",
         },
         Managers = new[] { "Louis Lou", "Aaron Methratta", "Michelle Abernethy" },
         Reviewers = new[] { "Kenneth Price", "Marc Moran", "Michelle Abernethy" },
