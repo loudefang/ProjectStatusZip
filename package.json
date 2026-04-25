@@ -1,0 +1,10 @@
+{
+  "name": "project-status-report",
+  "private": true,
+  "scripts": {
+    "build": "dotnet build ProjectStatus.sln",
+    "test": "dotnet test ProjectStatus.sln",
+    "dev": "dotnet run --project src/ProjectStatus.Web --Kestrel:Endpoints:Http:Url=http://localhost:5104",
+    "start": "npm run dev"
+  }
+}
