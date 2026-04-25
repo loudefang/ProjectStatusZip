@@ -1,0 +1,23 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": ".NET Launch ProjectStatus.Web",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build web",
+      "program": "${workspaceFolder}/src/ProjectStatus.Web/bin/Debug/net9.0/ProjectStatus.Web.dll",
+      "cwd": "${workspaceFolder}/src/ProjectStatus.Web",
+      "stopAtEntry": false,
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DOTNET_ROOT": "/usr/local/share/dotnet",
+        "PATH": "/usr/local/share/dotnet:${env:PATH}"
+      },
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "\\bNow listening on:\\s+(https?://\\S+)"
+      }
+    }
+  ]
+}

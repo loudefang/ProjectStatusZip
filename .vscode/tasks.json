@@ -1,0 +1,16 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build web",
+      "type": "shell",
+      "command": "/usr/local/share/dotnet/dotnet",
+      "args": [
+        "build",
+        "${workspaceFolder}/src/ProjectStatus.Web/ProjectStatus.Web.csproj"
+      ],
+      "problemMatcher": "$msCompile",
+      "group": "build"
+    }
+  ]
+}
