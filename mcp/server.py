@@ -291,19 +291,20 @@ async def project_status_get_report(params: GetReportInput) -> str:
 
         g = data.get("general", {})
         ov = data.get("overview", {})
+        sp = data.get("sprint", {})
         lines = [
             f"# {data.get('code')} — {data.get('name', '')}",
             "",
             f"**Project**: {data.get('project', '—')}  |  **Week**: {data.get('week', '—')}  |  **Status**: {data.get('status', '—')}",
-            f"**Manager**: {g.get('manager', '—')}  |  **Client**: {g.get('clientName', '—')}",
+            f"**Manager**: {data.get('manager', '—')}  |  **Client**: {g.get('clientName', '—')}",
             "",
             "## General",
             f"- Summary: {g.get('summary', '—')}",
-            f"- Progress: {g.get('progressPercent', 0)}%  |  Sprint Status: {g.get('sprintStatus', '—')}",
+            f"- Progress: {ov.get('progress', 0)}%  |  Sprint Status: {sp.get('status', '—')}",
             f"- Project: {g.get('projectStart', '—')} → {g.get('projectEnd', '—')}",
             "",
             "## Overview",
-            f"- Total Hours: {ov.get('totalHours', 0)}  |  Overrun Hours: {ov.get('overrunHours', 0)}",
+            f"- Total Hours: {ov.get('totalHours', 0)}  |  Overrun Hours: {ov.get('overrun', 0)}",
             f"- Budget: {ov.get('currentBudget', 0)} / {ov.get('approvedBudget', 0)}",
             "",
         ]
@@ -315,20 +316,24 @@ async def project_status_get_report(params: GetReportInput) -> str:
                 lines.append(f"- {t.get('resource', '—')} | {t.get('task', '—')} | {t.get('hours', 0)}h")
             lines.append("")
 
-        weekly = data.get("weeklyGroups", [])
+        weekly = data.get("weeklyPBI", [])
         if weekly:
             lines.append("## Weekly Groups")
             for wg in weekly:
-                lines.append(f"### {wg.get('area', '—')}")
+                lines.append(f"### {wg.get('title', '—')}  (total: {wg.get('total', 0)}h)")
                 for wi in wg.get("items", []):
-                    lines.append(f"  - [{wi.get('status', '—')}] {wi.get('description', '—')}")
+                    lines.append(f"  - {wi.get('name', '—')} | {wi.get('hours', 0)}h")
             lines.append("")
 
         epics = data.get("epics", [])
         if epics:
             lines.append("## Epics")
             for ep in epics:
-                lines.append(f"- {ep.get('epicId', '—')} | {ep.get('name', '—')} | {ep.get('progress', 0)}%")
+                lines.append(
+                    f"- {ep.get('id', '—')} | {ep.get('title', '—')} | "
+                    f"Status: {ep.get('status', '—')} | "
+                    f"Effort: {ep.get('effort', 0)}h  Actual: {ep.get('actual', 0)}h  Remaining: {ep.get('remaining', 0)}h"
+                )
             lines.append("")
 
         pbis = data.get("pbis", [])
@@ -336,8 +341,8 @@ async def project_status_get_report(params: GetReportInput) -> str:
             lines.append("## PBIs")
             for pb in pbis:
                 lines.append(
-                    f"- {pb.get('pbiId', '—')} | {pb.get('title', '—')} | "
-                    f"{pb.get('assignedTo', '—')} | {pb.get('state', '—')} | {pb.get('hours', 0)}h"
+                    f"- {pb.get('id', '—')} | {pb.get('name', '—')} | "
+                    f"Status: {pb.get('status', '—')} | Est: {pb.get('est', 0)}h  Actual: {pb.get('actual', 0)}h"
                 )
 
         return "\n".join(lines)
