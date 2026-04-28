@@ -537,6 +537,57 @@ async def project_status_get_options() -> str:
 
 
 # ---------------------------------------------------------------------------
+# Natural-language chat tool (Text-to-SQL + write operations)
+# ---------------------------------------------------------------------------
+
+class ChatInput(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+
+    message: str = Field(..., min_length=1,
+        description="Natural language question or instruction for the Project Status system")
+    history: list[dict] = Field(default_factory=list,
+        description="Prior conversation turns as [{role, content}, ...]. Pass [] for a fresh query.")
+
+
+@mcp.tool(
+    name="project_status_chat",
+    annotations={
+        "title": "Natural Language Query / Action (Text-to-SQL + Write)",
+        "readOnlyHint": False,
+        "destructiveHint": False,
+        "idempotentHint": False,
+        "openWorldHint": False,
+    },
+)
+async def project_status_chat(params: ChatInput) -> str:
+    """Ask a natural language question or give an instruction to the Project Status system.
+
+    The server-side AI agent can:
+    - Query the SQLite database with Text-to-SQL (read-only SELECT)
+    - Trigger write operations (create report, update, change status)
+
+    Args:
+        params (ChatInput):
+            - message (str): The user's question or instruction
+            - history (list[dict]): Prior turns [{role, content}, ...]
+
+    Returns:
+        str: AI-generated answer or confirmation of action taken.
+
+    Examples:
+        - "How many draft reports are there this week?"
+        - "Approve RPT-2090"
+        - "Which projects have overrun hours?"
+    """
+    messages = params.history + [{"role": "user", "content": params.message}]
+    try:
+        data = await _post("/api/chat", {"messages": messages})
+        return data.get("text", "")
+    except Exception as e:
+        return _err(e)
+
+
+# ---------------------------------------------------------------------------
 # Entry point
 # ---------------------------------------------------------------------------
 

@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Web;
 using ProjectStatus.Business.Dtos;
 using ProjectStatus.Business.Services;
+using ProjectStatus.Business.Tools;
 using ProjectStatus.Business.Validation;
 using ProjectStatus.Data;
 using ProjectStatus.Data.Repositories;
@@ -28,6 +29,17 @@ builder.Services.AddScoped<IOptionsService, OptionsService>();
 
 builder.Services.AddScoped<IValidator<CreateReportDto>, CreateReportValidator>();
 builder.Services.AddScoped<IValidator<ReportDto>, ReportValidator>();
+
+// Chat / Text-to-SQL
+builder.Services.Configure<ChatOptions>(builder.Configuration.GetSection("Anthropic"));
+builder.Services.AddHttpClient("anthropic", c =>
+    c.BaseAddress = new Uri("https://api.anthropic.com"));
+builder.Services.AddHttpClient("internal", c =>
+    c.BaseAddress = new Uri(
+        builder.Configuration["Kestrel:Endpoints:Http:Url"] ?? "http://localhost:5104"));
+builder.Services.AddScoped<IChatTool, ExecuteSqlTool>();
+builder.Services.AddScoped<IChatTool, ReportActionTool>();
+builder.Services.AddScoped<IChatService, ChatService>();
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
